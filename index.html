@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이종/누락 검사</title>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<style>
+  body { font-family: Arial, sans-serif; text-align: center; padding: 10px; }
+  .ok { color: green; font-weight: bold; font-size: 2em; }
+  .ng { color: red; font-weight: bold; font-size: 2em; }
+</style>
+</head>
+<body>
+<h1>이종/누락 검사</h1>
+
+<h3>1. 완성품 바코드 스캔</h3>
+<div id="fullScan" style="width:300px; margin:auto;"></div>
+<p id="fullResult">대기 중...</p>
+
+<h3>2. 서브아이템 바코드 스캔</h3>
+<div id="subScan" style="width:300px; margin:auto;"></div>
+<p id="subResult">대기 중...</p>
+
+<script>
+let expectedParts = []; // 완성품별 서브아이템 목록
+
+// 완성품 스캔
+function startFullScan() {
+  const scanner = new Html5Qrcode("fullScan");
+  scanner.start(
+    { facingMode: "environment" },
+    { fps: 10, qrbox: 250 },
+    (decodedText) => {
+      document.getElementById("fullResult").innerText = "완성품 코드: " + decodedText;
+      // 여기서는 테스트용 데이터로 매칭
+      if(decodedText === "CAR001") {
+        expectedParts = ["PART-A", "PART-B", "PART-C"];
+      } else {
+        expectedParts = ["PART-X", "PART-Y"];
+      }
+      scanner.stop();
+    }
+  );
+}
+
+// 서브아이템 스캔
+function startSubScan() {
+  const scanner = new Html5Qrcode("subScan");
+  scanner.start(
+    { facingMode: "environment" },
+    { fps: 10, qrbox: 250 },
+    (decodedText) => {
+      let resultEl = document.getElementById("subResult");
+      if (expectedParts.includes(decodedText)) {
+        resultEl.innerHTML = `<span class="ok">OK</span> (${decodedText})`;
+      } else {
+        resultEl.innerHTML = `<span class="ng">NG</span> (${decodedText})`;
+      }
+    }
+  );
+}
+
+startFullScan();
+startSubScan();
+</script>
+</body>
+</html>
